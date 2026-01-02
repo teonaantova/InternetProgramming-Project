@@ -1,0 +1,109 @@
+<mat-toolbar color="primary" class="toolbar">
+    <div class="toolbar-content">
+        <div class="toolbar-left">
+            <span class="toolbar-title">HR Onboarding</span>
+        </div>
+        <div class="toolbar-right">
+            <span class="username">{{ username }}</span>
+            <button mat-icon-button (click)="logout()" matTooltip="Logout">
+                <mat-icon>logout</mat-icon>
+            </button>
+        </div>
+    </div>
+</mat-toolbar>
+
+<div class="container">
+    <div class="header">
+        <h1>Employee Management</h1>
+        <button mat-raised-button color="primary" (click)="addEmployee()">
+            <mat-icon>add</mat-icon>
+            Add Employee
+        </button>
+    </div>
+
+    <mat-form-field appearance="outline" class="search-field">
+        <mat-label>Search employees</mat-label>
+        <input matInput
+               [(ngModel)]="searchValue"
+               (keyup)="applyFilter()"
+               placeholder="Search by name, team, or mentor">
+        <mat-icon matPrefix>search</mat-icon>
+        <button mat-icon-button
+                matSuffix
+                *ngIf="searchValue"
+                (click)="clearFilter()"
+                aria-label="Clear">
+            <mat-icon>close</mat-icon>
+        </button>
+    </mat-form-field>
+
+    <div class="table-container" *ngIf="!isLoading; else loading">
+        <table mat-table [dataSource]="dataSource" matSort class="employee-table">
+
+            <ng-container matColumnDef="id">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
+                <td mat-cell *matCellDef="let employee">{{ employee.id }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="name">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>Name</th>
+                <td mat-cell *matCellDef="let employee">{{ employee.name }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="status">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>Status</th>
+                <td mat-cell *matCellDef="let employee">
+                    <mat-chip [color]="getStatusColor(employee.status)" highlighted>
+                        {{ employee.status }}
+                    </mat-chip>
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="team">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>Team</th>
+                <td mat-cell *matCellDef="let employee">{{ employee.team || '-' }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="mentor">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>Mentor</th>
+                <td mat-cell *matCellDef="let employee">{{ employee.mentor || '-' }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="actions">
+                <th mat-header-cell *matHeaderCellDef>Actions</th>
+                <td mat-cell *matCellDef="let employee">
+                    <button mat-icon-button
+                            color="warn"
+                            (click)="deleteEmployee(employee)"
+                            matTooltip="Delete">
+                        <mat-icon>delete</mat-icon>
+                    </button>
+                </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+
+            <tr class="mat-row" *matNoDataRow>
+                <td class="mat-cell" [attr.colspan]="displayedColumns.length">
+                    <div class="no-data">
+                        <mat-icon>info</mat-icon>
+                        <span>No employees found{{ searchValue ? ' matching "' + searchValue + '"' : '' }}</span>
+                    </div>
+                </td>
+            </tr>
+        </table>
+
+        <mat-paginator
+                [pageSizeOptions]="[5, 10, 25, 50]"
+                showFirstLastButtons>
+        </mat-paginator>
+    </div>
+
+    <ng-template #loading>
+        <div class="loading-container">
+            <mat-spinner></mat-spinner>
+            <p>Loading employees...</p>
+        </div>
+    </ng-template>
+</div>
